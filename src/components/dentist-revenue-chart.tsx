@@ -19,11 +19,11 @@ export function DentistRevenueChart({ data }: { data: { name: string; value: num
           <XAxis dataKey="name" />
           <YAxis />
           <Tooltip
-            formatter={(value: number) =>
+            formatter={(value) =>
               new Intl.NumberFormat('pt-BR', {
                 style: 'currency',
                 currency: 'BRL',
-              }).format(value)
+              }).format(Number(value ?? 0))
             }
           />
           <Bar dataKey="value" fill="#2563eb" />

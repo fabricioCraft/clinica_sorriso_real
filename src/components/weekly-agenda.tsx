@@ -21,12 +21,12 @@ const statusLabels: Record<string, string> = {
 };
 
 export function WeeklyAgenda({ appointments }: { appointments: any[] }) {
-  const grouped = appointments.reduce((acc, appointment) => {
+  const grouped = appointments.reduce<Record<string, any[]>>((acc, appointment) => {
     const day = format(parseISO(appointment.data_hora), 'yyyy-MM-dd');
     if (!acc[day]) acc[day] = [];
     acc[day].push(appointment);
     return acc;
-  }, {} as Record<string, any[]>);
+  }, {});
 
   return (
     <div className="space-y-6">
