@@ -1,4 +1,4 @@
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/auth-provider';
@@ -10,12 +10,12 @@ const navItems = [
   { label: 'Faturamento', href: '/faturamento', adminOnly: true },
 ];
 
+const adminPaths = ['/faturamento', '/'];
+
 export function RootLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
-
-  const role = (user?.user_metadata?.role as string) ?? 'recepcao';
+  const { user, role } = useAuth();
 
   async function handleLogout() {
     const supabase = createClient();
@@ -27,6 +27,10 @@ export function RootLayout() {
 
   if (!user) {
     return <Outlet />;
+  }
+
+  if (role === 'recepcao' && adminPaths.includes(location.pathname)) {
+    return <Navigate to="/agenda" replace />;
   }
 
   return (

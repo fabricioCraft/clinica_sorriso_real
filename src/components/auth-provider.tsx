@@ -4,25 +4,53 @@ import { createClient } from '@/lib/supabase/client';
 
 type AuthContextType = {
   user: User | null;
+  role: string | null;
   loading: boolean;
 };
 
-const AuthContext = createContext<AuthContextType>({ user: null, loading: true });
+const AuthContext = createContext<AuthContextType>({ user: null, role: null, loading: true });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const supabase = createClient();
   const [user, setUser] = useState<User | null>(null);
+  const [role, setRole] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }: { data: { session: { user: User } | null } }) => {
-      setUser(data.session?.user ?? null);
+    async function init() {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const currentUser = sessionData.session?.user ?? null;
+      setUser(currentUser);
+
+      if (currentUser) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', currentUser.id)
+          .single();
+        setRole(profile?.role ?? 'recepcao');
+      }
+
       setLoading(false);
-    });
+    }
+
+    init();
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event: string, session: { user: User } | null) => {
-        setUser(session?.user ?? null);
+      async (_event: string, session: { user: User } | null) => {
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
+
+        if (currentUser) {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', currentUser.id)
+            .single();
+          setRole(profile?.role ?? 'recepcao');
+        } else {
+          setRole(null);
+        }
       }
     );
 
@@ -32,7 +60,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [supabase]);
 
   return (
-    <AuthContext.Provider value={{ user, loading }}>
+    <AuthContext.Provider value={{ user, role, loading }}>
       {children}
     </AuthContext.Provider>
   );
