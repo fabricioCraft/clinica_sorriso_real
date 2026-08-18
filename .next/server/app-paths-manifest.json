@@ -1,0 +1,12 @@
+{
+  "/(app)/agenda/page": "app/(app)/agenda/page.js",
+  "/(app)/dashboard/page": "app/(app)/dashboard/page.js",
+  "/(app)/faturamento/page": "app/(app)/faturamento/page.js",
+  "/(app)/leads/page": "app/(app)/leads/page.js",
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/auth/callback/route": "app/auth/callback/route.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/login/page": "app/login/page.js",
+  "/page": "app/page.js"
+}
